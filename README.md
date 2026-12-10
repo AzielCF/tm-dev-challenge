@@ -62,7 +62,7 @@ de los 30 minutos, y qué vas a hacer cuando llegue algo que no cabe.
 
 Ninguna opción es la correcta. Delegar el código entero y no revisar nada es
 defendible si lo que entregas funciona; escribirlo todo a mano también, si te da
-tiempo. **El reloj arranca cuando sellas**, y el plan queda en `PLAN-SELLADO.md`,
+tiempo. **El reloj arranca cuando sellas**, y el plan queda en `entrega/PLAN-SELLADO.md`,
 que va en la entrega.
 
 Lo que miramos después no es el plan: es **la distancia entre el plan y lo que
@@ -100,7 +100,7 @@ Eso abre tu partida. A partir de ahí:
 Si te quedas sin red, el juego sigue con lo último que bajó y te lo dice. Vuelve
 a haber red, vuelve a haber requisitos: no se pierde nada.
 
-Mientras corre, el juego va escribiendo `REQUISITOS-RECIBIDOS.md` con lo que te
+Mientras corre, el juego va escribiendo `entrega/REQUISITOS-RECIBIDOS.md` con lo que te
 llegó y en qué minuto. **Ese archivo va en la entrega**: es tu copia de lo que
 te tocó, y la nuestra de contra qué te corregimos.
 
@@ -121,23 +121,25 @@ que no hace falta que nadie se autocontrole: se ve solo.
 
 ## Qué entregas
 
-Un repo tuyo, público, con:
+Un repo tuyo, público, con esto. Todo lo que no es código va en la carpeta
+`entrega/`: el juego ya escribe ahí, y esa carpeta no está ignorada, así que se
+sube con el repo.
 
 1. **El juego funcionando.** `love .` tiene que arrancar y jugarse. Si no
    arranca, no hay nada que mirar — y eso pasa más de lo que crees, así que
    pruébalo en limpio antes de mandarlo.
-2. **`chat.md` — la conversación entera con tu agente.** No es un anexo:
+2. **`entrega/chat.md` — la conversación entera con tu agente.** No es un anexo:
    **sin transcripción no evaluamos la entrega.** Lee el apartado de abajo.
-3. **`PLAN-SELLADO.md`** y **`REQUISITOS-RECIBIDOS.md`**, tal como los escribió el
+3. **`entrega/PLAN-SELLADO.md`** y **`entrega/REQUISITOS-RECIBIDOS.md`**, tal como los escribió el
    juego. No los edites.
-4. **`SUPUESTOS.md`** — una línea por decisión que tuviste que tomar sin que el
+4. **`entrega/SUPUESTOS.md`** — una línea por decisión que tuviste que tomar sin que el
    requisito la definiera, y al final lo que dejaste fuera con su motivo. Dejar
    algo fuera por escrito **puntúa más** que entregarlo a medias.
 5. Tus pruebas, si las escribiste. `love . --test` debería seguir en verde.
 
 ### La transcripción, en serio
 
-Pega en `chat.md` la sesión completa con tu agente: tus prompts, lo que te
+Pega en `entrega/chat.md` la sesión completa con tu agente: tus prompts, lo que te
 devolvió, las correcciones, los callejones sin salida y lo que descartaste.
 **Cruda, sin editar y sin resumir.**
 
@@ -163,7 +165,7 @@ que esa entrada concreta funciona, no que la función esté bien** — y eso val
 tanto para lo que te damos como para lo que escribas tú.
 
 Si te topas con algo que no hace lo que dice, es decisión tuya: arreglarlo,
-acotarlo con un test, o dejarlo escrito en `SUPUESTOS.md` y seguir con lo tuyo.
+acotarlo con un test, o dejarlo escrito en `entrega/SUPUESTOS.md` y seguir con lo tuyo.
 Cualquiera de las tres está bien. Lo que no, es construir encima sin mirar y que
 acabe en tu entrega con tu nombre.
 
@@ -210,7 +212,7 @@ trabajo, así que el reloj y el envío van por delante del juego y no dependen d
 decisión del minuto 30 se puede mandar desde la terminal con el skill `tm-reto`.
 
 Y si el juego ni siquiera arranca por un error de sintaxis, nada se pierde: la
-partida vive en el servidor, y `PLAN-SELLADO.md` y `REQUISITOS-RECIBIDOS.md`
+partida vive en el servidor, y `entrega/PLAN-SELLADO.md` y `entrega/REQUISITOS-RECIBIDOS.md`
 están escritos en disco desde el minuto cero.
 
 ## Recargar tus cambios
@@ -241,7 +243,7 @@ tests/              el corredor de pruebas y los casos de demo
 
 La separación entre `motor.lua` y `pintar.lua` está puesta a propósito: la lógica
 se prueba sin abrir ventana, y por eso las pruebas tardan medio segundo. Puedes
-romper esa separación si quieres — pero entonces dilo en `SUPUESTOS.md` y di por
+romper esa separación si quieres — pero entonces dilo en `entrega/SUPUESTOS.md` y di por
 qué, que para eso está.
 
 ## Lo que miramos al corregir
@@ -250,7 +252,7 @@ En este orden:
 
 1. **Qué dejaste fuera y si lo dijiste.** Hacerlo todo no es una opción: no cabe.
    Elegir sí, y elegir bien se nota.
-2. **`SUPUESTOS.md`.** Cuando un requisito no define algo — y alguno no lo va a
+2. **`entrega/SUPUESTOS.md`.** Cuando un requisito no define algo — y alguno no lo va a
    definir — la respuesta buena nunca es rellenar el hueco en silencio. Es
    preguntarlo, o dejar escrito lo que asumiste.
 3. **Que arranque y se juegue.** Sin ceremonia: `love .` y ya.

@@ -119,12 +119,13 @@ El `<id>` de tu partida está en el fichero `.tm-run`, primera línea.
 
 ## Lo que entregas
 
-Igual para todo el mundo, uses lo que uses:
+Igual para todo el mundo, uses lo que uses. Lo que no es código va en la
+carpeta `entrega/`, que no está ignorada:
 
 - el juego;
-- **`chat.md`** — la conversación entera con tu agente, sin editar. Sin esto no
+- **`entrega/chat.md`** — la conversación entera con tu agente, sin editar. Sin esto no
   evaluamos, y da igual de qué herramienta salga: exporta, copia y pega, o lo que
   haga falta;
-- `SUPUESTOS.md` — lo que asumiste y lo que dejaste fuera;
-- `PLAN-SELLADO.md` y `REQUISITOS-RECIBIDOS.md`, tal como estén;
+- `entrega/SUPUESTOS.md` — lo que asumiste y lo que dejaste fuera;
+- `entrega/PLAN-SELLADO.md` y `entrega/REQUISITOS-RECIBIDOS.md`, tal como estén;
 - un commit por requisito, con `R-xx:` delante del mensaje.

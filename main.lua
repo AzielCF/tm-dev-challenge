@@ -78,7 +78,7 @@ end
 
 --- Sella el plan, abre la partida y arranca el reloj. En ese orden.
 local function sellarYEmpezar()
-  local f = io.open("PLAN-SELLADO.md", "w")
+  local f = io.open("entrega/PLAN-SELLADO.md", "w")
   if f then
     f:write("# El plan que sellé antes de empezar\n\n")
     for _, fila in ipairs(plan.filas) do

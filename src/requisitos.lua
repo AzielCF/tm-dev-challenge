@@ -55,7 +55,7 @@ end
 -- --------------------------------------------------------------- el fichero
 
 local function anotar(linea)
-  local f = io.open("REQUISITOS-RECIBIDOS.md", "a")
+  local f = io.open("entrega/REQUISITOS-RECIBIDOS.md", "a")
   if not f then return end
   f:write(linea, "\n")
   f:close()

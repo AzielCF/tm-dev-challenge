@@ -65,7 +65,7 @@ function pintar.requisitos(R, copiado)
       x + 14, y + 52, w - 28)
     -- La ayuda puede ocupar una línea o dos según el ancho de la ventana, así
     -- que se mide: con una altura fija, el primer requisito se montaba encima.
-    local ayuda = "1-9 copia uno · C todos · rueda baja · los tienes en REQUISITOS-RECIBIDOS.md"
+    local ayuda = "1-9 copia uno · C todos · rueda baja · los tienes en entrega/"
     local fuente = love.graphics.getFont()
     local _, lineasAyuda = fuente:getWrap(ayuda, w - 28)
     love.graphics.setColor(0.45, 0.55, 0.7)

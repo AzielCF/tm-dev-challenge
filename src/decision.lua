@@ -23,7 +23,7 @@ local D = {
 }
 
 local function anotar(linea)
-  local f = io.open("REQUISITOS-RECIBIDOS.md", "a")
+  local f = io.open("entrega/REQUISITOS-RECIBIDOS.md", "a")
   if not f then return end
   f:write(linea, "\n")
   f:close()
@@ -160,7 +160,7 @@ function D.dibujar(R)
           "\nTu trabajo está a salvo: lo que vale es el repo.\n\n" ..
           "  [Enter]  reintentar\n\n" ..
           "Si sigue fallando, súbelo igual y escríbenos: lo que contestaste está\n" ..
-          "escrito en REQUISITOS-RECIBIDOS.md.", x, y + 26, cw)
+          "escrito en entrega/REQUISITOS-RECIBIDOS.md.", x, y + 26, cw)
 
       else
         love.graphics.setColor(0.5, 0.85, 0.6)
@@ -171,10 +171,10 @@ function D.dibujar(R)
         love.graphics.printf("\nGracias por el rato. Ahora lo de siempre:", x, y + 26, cw)
         love.graphics.setColor(0.72, 0.78, 0.88)
         love.graphics.printf(
-          "\n  · sube el repo\n" ..
-          "  · chat.md — la conversación entera con tu agente, sin editar\n" ..
-          "  · SUPUESTOS.md — lo que asumiste y lo que dejaste fuera\n" ..
-          "  · PLAN-SELLADO.md y REQUISITOS-RECIBIDOS.md, tal como están\n\n" ..
+          "\n  · sube el repo, con la carpeta entrega/:\n" ..
+          "  · entrega/chat.md — la conversación entera con tu agente, sin editar\n" ..
+          "  · entrega/SUPUESTOS.md — lo que asumiste y lo que dejaste fuera\n" ..
+          "  · entrega/PLAN-SELLADO.md y REQUISITOS-RECIBIDOS.md, tal como están\n\n" ..
           "Sin chat.md no se evalúa: es lo que más miramos.\n\n" ..
           "Te escribimos en ~5 días hábiles, pase lo que pase.", x, y + 52, cw)
       end

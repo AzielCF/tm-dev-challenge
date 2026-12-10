@@ -72,4 +72,4 @@ Devuélvelos así, que es como se trabaja:
 3. **Qué no está definido** — si algo no lo está, dilo aquí en vez de rellenarlo.
 
 Y recuérdale una vez, sin insistir, que lo que no quepa va escrito en
-`SUPUESTOS.md` con el motivo: eso puntúa más que entregarlo a medias.
+`entrega/SUPUESTOS.md` con el motivo: eso puntúa más que entregarlo a medias.
