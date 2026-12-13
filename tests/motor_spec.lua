@@ -60,25 +60,31 @@ return function (t)
     esperar(d.x<300 and d.y<100)
   end)
 
-  t("solo el tercer nivel espera al jefe antes de la victoria", function (esperar)
-    for i=1,3 do
-      local m = motor.nuevo(nil,nil,i)
+  t("el recorrido completo permite ganar a 30 y 60 Hz", function (esperar)
+    for _,hz in ipairs({30,60}) do
+      local m = motor.nuevo()
       m:jugar()
-      m.tiempo,m.oleada=59.9,61
-      m:actualizar(1/60)
-      esperar(not m.jefe)
-      for _=1,10 do m:actualizar(1/60) end
-      if i==3 then
-        esperar(m.jefe and m.estado=="jugando")
-        m.jefe.salud=2
-        for _=1,180 do m:actualizar(1/60,{disparar=true}) end
-        esperar(m.jefe.salud==0)
-      else esperar(not m.jefe) end
-      esperar(m.estado=="victoria")
+      local noche=false
+      for _=1,90*hz do
+        local j,e=m.jugador,m.enemigos[1]
+        local saltar=false
+        for _,p in ipairs(m.plataformas) do
+          if p.h==70 and p.x>j.x and p.x-j.x<112 then saltar=true end
+        end
+        m:actualizar(1/hz,{
+          derecha=not m.meta or (e and e.x>j.x and j.izquierda),
+          izquierda=m.meta and e and e.x<j.x and not j.izquierda,
+          saltar=saltar,disparar=true,
+        })
+        noche=noche or m.mundo=="noche"
+        if m.estado~="jugando" then break end
+      end
+      esperar(noche and m.meta and m.camara==m.ancho-960)
+      esperar(m.estado=="victoria" and m.jefe.salud==0 and m.tiempo>=60)
     end
   end)
 
-  t("el menú espera y el maíz permite terminar la partida", function (esperar)
+  t("el menú espera y sobrevivir sin avanzar no basta", function (esperar)
     local m = motor.nuevo()
     m.estado = "menu"
     m:actualizar(1/60, {derecha=true})
@@ -89,7 +95,7 @@ return function (t)
       local volver = not m.aviso and m.jugador.izquierda and m.tiempo-m.oleada > -1
       m:actualizar(1/60, {disparar=true,izquierda=girar,derecha=volver})
     end
-    esperar(m.estado == "victoria" and m.bajas > 20 and m.vidas == 3)
+    esperar(m.estado == "jugando" and not m.jefe and m.bajas > 20 and m.vidas == 3)
     esperar(m.tiempo >= 60 and #m.enemigos == 0)
   end)
 

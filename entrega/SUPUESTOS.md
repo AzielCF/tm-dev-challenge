@@ -2,23 +2,25 @@
 
 ## Lo que asumí
 
+- Al reabrir LÖVE para cargar main.lua, el panel volvió a registrar los requisitos previos con el minuto de reanudación. Para el orden original usé los minutos de la consulta de estado del servidor. No modifiqué el archivo generado.
+
 - R-24. La superficie dorada se desplaza horizontalmente. Solo transporta a quien esté apoyado. El desplazamiento se limita contra paredes y la plataforma se detiene al alcanzar al jugador de lado.
 
 - R-94. TAB pausa y reanuda la simulación. F1 alterna el panel. La evaluación y su reloj siguen activos.
 
 - El maíz cambia automáticamente a explosivo, perseguidor y metralleta a las 3, 6 y 10 bajas del nivel. El daño reinicia el crecimiento visual, no el arma. La colisión del pollito se mantiene estable. Cada nivel empieza con tres vidas y maíz normal.
-- Al superar un nivel, Jugar avanza al siguiente. Solo el tercero añade un jefe después de los 60 segundos. El reloj se pausa durante la reaparición.
+- R-82 sustituye la selección de R-13. Un único nivel de 8640 px reúne los tres diseños en tramos de día, noche y día. Al alcanzar la bandera se cierra la arena. El jefe requiere alcanzar la bandera y sobrevivir 60 segundos. El reloj se pausa durante la reaparición.
 
-- R-91. El récord es la mayor cantidad de bajas en una partida de cualquier nivel durante la sesión. Se conserva con R, N y F5. Se reinicia al cerrar el juego porque no se especificó persistencia.
+- R-91. El récord es la mayor cantidad de bajas en una partida de cualquier nivel durante la sesión. Se conserva con R y F5. Se reinicia al cerrar el juego porque no se especificó persistencia.
 
 - Pios Battle. Cada nivel dura 60 segundos más el despeje final. Los cangrejos que salen de pantalla se consideran esquivados. El ritmo cambia cada 20 segundos. X mantiene el disparo y R reinicia la partida del nivel actual.
-- Un contacto cuesta una vida. El huevo cae al primer apoyo inferior, se rompe y otorga 1,5 segundos de protección al reaparecer. Sin vidas se muestra la derrota. N permite probar cada mapa por separado.
+- Un contacto cuesta una vida. El huevo cae al primer apoyo inferior, se rompe y otorga 1,5 segundos de protección al reaparecer. Sin vidas se muestra la derrota.
 
 - R-17. Se conserva el impulso y se aumenta la gravedad solo al caer para mantener el alcance vertical sin cambiar mapas.
 
-- R-13. Un archivo Lua exclusivamente declarativo contiene las tres distribuciones. N permite recorrerlas en ciclo desde el inicio de cada mapa para probarlas. Se reutilizan dos ambientes, día y noche.
+- R-13. Un archivo Lua exclusivamente declarativo contiene las tres distribuciones. Se reutilizan dos ambientes, día y noche.
 
-- R-01. El mundo mide 960 × 540 y se centra con escala uniforme al cambiar la ventana. El panel se mantiene independiente.
+- R-01. La vista mide 960 × 540 y se centra con escala uniforme al cambiar la ventana. El panel se mantiene independiente.
 - R-01. Las plataformas bloquean por las cuatro caras. Las direcciones opuestas se anulan. Mantener salto repite el salto al aterrizar, como en la base.
 
 ## Lo que dejé fuera, y por qué
@@ -27,7 +29,7 @@
 
 ## Lo que me dio la IA y no verifiqué
 
-- Pendiente de prueba manual de la progresión y del equilibrio de dificultad. En simulación a 60 Hz se superan los tres niveles al girar con los avisos. Mantener solo X acaba en derrota.
+- Pendiente de prueba manual de la progresión y del equilibrio de dificultad. En simulación a 30 y 60 Hz se completa el recorrido con saltos, disparos y cambios de dirección en unos 67 segundos.
 
 - R-13. Pendiente de validación manual y web.
 

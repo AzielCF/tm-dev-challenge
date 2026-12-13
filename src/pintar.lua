@@ -7,19 +7,32 @@ local g = love.graphics
 local maiz = require("src.core.maiz")
 local tinta, ouro, creme = {0.12,0.09,0.22}, {1,0.81,0.16}, {1,0.97,0.82}
 
-local function pollito(j, escala)
+local function pollito(j, escala, m)
   local sprite = assets.pollito
   g.push()
   g.translate(math.floor(j.x) + (j.izquierda and j.w or 0), math.floor(j.y))
   escala = escala or 1
   g.translate((j.izquierda and 14 or -14)*(escala-1),-36*(escala-1))
   g.scale((j.izquierda and -2 or 2)*escala, 2*escala)
+  local paso=0
+  if m then
+    paso = j.enSuelo and j.vx~=0 and math.sin(m.tiempo*22) or 0
+    g.translate(7,18)
+    g.rotate(j.enSuelo and paso*0.09 or j.vy*0.00024)
+    g.translate(-7,-18-math.abs(paso)*1.3)
+    if m.recarga>maiz[m.arma].intervalo*0.75 then g.translate(-1,0) end
+    if not j.enSuelo then
+      g.setColor(ouro)
+      g.rectangle("fill",-3,6+math.sin(m.tiempo*28)*3,6,4)
+    end
+  end
   for y, fila in ipairs(sprite.pixeles) do
     for x = 1, #fila do
       local color = sprite.colores[fila:sub(x, x)]
       if color then
         g.setColor(color)
-        g.rectangle("fill", x - 1, y - 1, 1, 1)
+        local pie = y>15 and (x<7 and paso or -paso) or 0
+        g.rectangle("fill", x-1+pie*2, y-1+math.min(0,pie), 1, 1)
       end
     end
   end
@@ -28,7 +41,7 @@ end
 
 local function combate(m)
   if m.aviso then
-    local x = m.aviso=="izquierda" and 22 or 938
+    local x = m.camara+(m.aviso=="izquierda" and 22 or 938)
     g.setColor(0.85,0.12,0.12)
     g.circle("fill",x,447,17)
     g.setColor(creme)
@@ -77,8 +90,8 @@ local function combate(m)
     g.setColor(1,1,0.9)
     if (h.rotura or 0) < 0.28 then g.ellipse("fill",h.x+14,h.y+22,10,14)
     else explosion(h.y,h.rotura-0.28) end
-  elseif m.estado == "jugando" and math.floor(m.proteccion*10)%2 == 0 then
-    pollito(m.jugador,m.escala)
+  elseif math.floor(m.proteccion*10)%2 == 0 then
+    pollito(m.jugador,m.escala,m)
   end
 end
 
@@ -105,21 +118,20 @@ end
 
 local function menu(m)
   local gano = m.estado=="victoria"
-  local sigue = gano and m.nivel<3
   g.setColor(0.22,0.18,0.36)
   g.rectangle("fill",311,54,338,277,22)
   rotulo("PIOS",76,9,creme)
   rotulo("BATTLE",151,6,ouro)
   g.setColor(creme)
-  local frase = gano and (sigue and "¡Nivel superado!" or "¡Derrotaste al rey cangrejo!")
-    or m.estado=="derrota" and "Sin vidas · Inténtalo otra vez" or "Tres niveles de maíz y garras"
+  local frase = gano and "¡Derrotaste al rey cangrejo!"
+    or m.estado=="derrota" and "Sin vidas · Inténtalo otra vez" or "Llega a la bandera y vence al jefe"
   g.printf(frase,312,211,336,"center")
   g.setColor(0.87,0.36,0.12)
   g.rectangle("fill",380,256,200,46,8)
   g.setColor(ouro)
   g.rectangle("fill",380,250,200,46,8)
   g.setColor(tinta)
-  g.printf(sigue and "SIGUIENTE" or "JUGAR",380,258,100,"center",0,2,2)
+  g.printf("JUGAR",380,258,100,"center",0,2,2)
   g.setColor(creme)
   g.printf("Récord de bajas: " .. m.record,311,308,338,"center")
   pollito({x=114,y=464},3)
@@ -129,7 +141,7 @@ local function marcador(m)
   g.setColor(tinta)
   g.rectangle("fill",14,12,932,52,10)
   g.setColor(ouro)
-  g.print("NIVEL 0"..m.nivel,30,25,0,1.5,1.5)
+  g.print(math.min(100,math.floor(m.jugador.x/(m.ancho-130)*100)).."% >",30,25,0,1.5,1.5)
   for i=1,3 do
     g.setColor(i<=m.vidas and creme or {0.34,0.29,0.45})
     g.ellipse("fill",132+i*23,37,8,11)
@@ -144,6 +156,8 @@ local function marcador(m)
   g.rectangle("fill",780,32,144,10)
   g.setColor(jefe and {1,0.3,0.2} or ouro)
   g.rectangle("fill",780,32,144*(jefe and m.jefe.salud/65 or math.max(0,1-m.tiempo/60)),10)
+  g.setColor(mundos[m.mundo].texto)
+  g.printf(jefe and "¡Rey cangrejo!" or m.meta and "Resiste hasta que aparezca el jefe" or "Avanza hasta la bandera  >",0,76,960,"center")
 end
 
 local function paisaje(tema)
@@ -183,11 +197,19 @@ function pintar.mundo(m)
 
   local escala, x, y = mundos.vista(g.getDimensions())
   if escala <= 0 then return end
-  g.setScissor(x, y, m.ancho * escala, m.alto * escala)
+  g.setScissor(x, y, 960 * escala, m.alto * escala)
   g.translate(x, y)
   g.scale(escala)
   local tema = mundos[m.mundo]
   paisaje(tema)
+  g.push()
+  g.translate(-math.floor(m.camara or 0),0)
+  if m.tramos then
+    g.setColor(tinta)
+    g.rectangle("fill",m.ancho-130,354,6,146)
+    g.setColor(ouro)
+    g.polygon("fill",m.ancho-124,354,m.ancho-58,378,m.ancho-124,402)
+  end
   for _, p in ipairs(m.plataformas) do
     g.setColor(0.24, 0.16, 0.25)
     g.rectangle("fill", p.x, p.y, p.w, p.h)
@@ -202,8 +224,9 @@ function pintar.mundo(m)
     end
   end
 
+  if m.estado == "jugando" or m.estado == "pausa" then combate(m) end
+  g.pop()
   if m.estado == "jugando" or m.estado == "pausa" then
-    combate(m)
     marcador(m)
     if m.estado == "pausa" then
       g.setColor(0.07,0.04,0.18,0.76)
@@ -217,7 +240,7 @@ function pintar.mundo(m)
   else pollito(m.jugador) end
 
   g.setColor(creme)
-  g.printf("A / D   Mover     ESPACIO   Saltar     X   Disparar     R   Reiniciar     N   Nivel     TAB   Pausa     F1   Panel",0,516,960,"center")
+  g.printf("A / D   Mover     ESPACIO   Saltar     X   Disparar     R   Reiniciar     TAB   Pausa     F1   Panel",0,516,960,"center")
   love.graphics.setColor(1, 1, 1)
 end
 

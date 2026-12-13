@@ -109,6 +109,12 @@ function motor:actualizar(dt, entrada)
 
   -- Si se cae del mundo, vuelve a empezar.
   if j.y > self.alto + 200 then self:reiniciar() end
+  if self.tramos then
+    if self.meta then j.x=math.max(j.x,self.ancho-960) end
+    self.camara = math.max(0,math.min(self.ancho-960,j.x-360))
+    self.mundo = self.tramos[math.floor(j.x/960)+1]
+    self.meta = self.meta or j.x >= self.ancho-130
+  end
   if self.estado then partida.actualizar(self, dt, entrada) end
 
   return self
@@ -120,6 +126,10 @@ function motor:pausar()
 end
 
 function motor:jugar()
+  self.plataformas,self.tramos,self.ancho = mundos.recorrido()
+  self.camara,self.meta,self.fase,self.nivel = 0,false,0,1
+  self.mundo=self.tramos[1]
+  self.jugador.izquierda=false
   self:reiniciar()
   self.huevo = nil
   partida.iniciar(self)
