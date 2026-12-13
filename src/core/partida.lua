@@ -6,7 +6,8 @@ function partida.iniciar(m)
   m.tiempo, m.oleada, m.recarga, m.proteccion = 0, 0, 0, 0
   m.enemigos, m.disparos = {}, {}
   m.arma,m.racha,m.escala = "normal",0,1
-  m.jefe,m.explosion,m.grupo,m.aviso = nil,nil,0,nil
+  m.jefe,m.explosion,m.grupo,m.escudo = nil,nil,0,false
+  for _,p in ipairs(m.plataformas) do p.grano=p.h==18 end
 end
 
 local function toca(a, b)
@@ -56,25 +57,24 @@ function partida.actualizar(m, dt, entrada)
     m.explosion.t = m.explosion.t-dt
     if m.explosion.t <= 0 then m.explosion=nil end
   end
-  local centro=m.camara+480
-  if m.tiempo < 60 and not m.aviso and (m.grupo+1)%5==0 and m.oleada-m.tiempo<=1 then
-    m.aviso = j.x < centro and "izquierda" or "derecha"
+  for _,p in ipairs(m.plataformas) do
+    if p.grano and not m.escudo and j.enSuelo and j.y+j.h==p.y
+      and math.abs(j.x+j.w/2-p.x-p.w/2)<24 then
+      p.grano=false
+      m.escudo=true
+    end
   end
   if m.tiempo < 60 and m.tiempo >= m.oleada then
-    local derecha = m.aviso=="derecha" or (not m.aviso and j.x < centro)
-    local sorpresa = m.aviso ~= nil
-    m.aviso=nil
-    m.grupo = m.grupo+1
-    local volador = not sorpresa and m.grupo%4 == 0
-    local velocidad = volador and 160 or 110
-    table.insert(m.enemigos, {x=m.camara+(derecha and 924 or 0), y=m.plataformas[1].y-26,
-      w=36, h=26, vx=derecha and -velocidad or velocidad, volador=volador})
-    m.oleada = m.tiempo + (m.tiempo < 20 and 2 or m.tiempo < 40 and 4 or 1.25)
+    m.grupo=m.grupo+1
+    table.insert(m.enemigos,{x=m.camara+924,y=474,w=36,h=26,vx=-130-m.grupo%4*22,
+      salud=m.grupo%5==0 and 3 or 1})
+    if m.grupo%2==0 then
+      table.insert(m.enemigos,{x=m.camara+825,y=300,w=36,h=26,vx=-180,volador=true})
+    end
+    m.oleada=m.tiempo+(m.tiempo<20 and 1.55 or m.tiempo<40 and 2.6 or 0.95)
   end
-  if m.meta and m.tiempo >= 60 and not m.jefe then
-    local izquierda = j.x>m.ancho-480
-    m.jefe = {x=m.ancho-(izquierda and 950 or 108),y=m.plataformas[1].y-72,
-      w=108,h=72,vx=izquierda and 140 or -140,salud=65}
+  if m.meta and m.tiempo>=60 and not m.jefe then
+    m.jefe={x=m.ancho-108,y=428,w=108,h=72,vx=-140,salud=65}
     table.insert(m.enemigos,m.jefe)
   end
   for i = #m.disparos, 1, -1 do
@@ -93,7 +93,7 @@ function partida.actualizar(m, dt, entrada)
   for i = #m.enemigos, 1, -1 do
     local e = m.enemigos[i]
     e.x = e.x + e.vx*dt
-    if e.volador then e.y=m.plataformas[1].y-26-125*math.abs(math.sin(e.x/100)) end
+    if e.volador then e.y=m.plataformas[1].y-60-155*math.abs(math.sin(e.x/100)) end
     if e==m.jefe then
       if e.x <= m.ancho-960 then e.vx=140 elseif e.x+e.w >= m.ancho then e.vx=-140 end
     end
@@ -101,7 +101,7 @@ function partida.actualizar(m, dt, entrada)
       table.remove(m.enemigos,i)
     elseif m.proteccion == 0 and toca(e,j) then
       if e~=m.jefe then table.remove(m.enemigos,i) end
-      morir(m)
+      if m.escudo then m.escudo=false; m.proteccion=1 else morir(m) end
       return
     end
   end

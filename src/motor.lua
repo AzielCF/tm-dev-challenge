@@ -113,7 +113,8 @@ function motor:actualizar(dt, entrada)
     if self.meta then j.x=math.max(j.x,self.ancho-960) end
     self.camara = math.max(0,math.min(self.ancho-960,j.x-360))
     self.mundo = self.tramos[math.floor(j.x/960)+1]
-    self.meta = self.meta or j.x >= self.ancho-130
+    self.meta = self.meta or j.x >= self.ancho-560
+    if not self.jefe then j.x=math.min(j.x,self.ancho-360) end
   end
   if self.estado then partida.actualizar(self, dt, entrada) end
 

@@ -7,6 +7,19 @@
 return function (t)
   local motor = require("src.motor")
 
+  t("el grano en altura absorbe un impacto y los rivales entran por la derecha", function (esperar)
+    local m=motor.nuevo()
+    m:jugar()
+    local j,p=m.jugador,m.plataformas[2]
+    j.x,j.y,j.enSuelo=p.x+p.w/2-14,p.y-j.h,true
+    m:actualizar(1/60)
+    esperar(m.escudo and not p.grano)
+    esperar(m.enemigos[1].x>j.x and m.enemigos[1].vx<0)
+    table.insert(m.enemigos,{x=j.x,y=j.y,w=35,h=24,vx=0})
+    m:actualizar(1/60)
+    esperar(not m.escudo and m.vidas==3)
+  end)
+
   t("dos participantes tienen movimiento, cámara y disparos independientes", function (esperar)
     local a,b=motor.nuevo(),motor.nuevo()
     a:jugar()
@@ -79,7 +92,7 @@ return function (t)
       m:jugar()
       local noche=false
       for _=1,90*hz do
-        local j,e=m.jugador,m.enemigos[1]
+        local j,e=m.jugador,m.jefe
         local saltar=false
         for _,p in ipairs(m.plataformas) do
           if p.h==70 and p.x>j.x and p.x-j.x<112 then saltar=true end
@@ -104,9 +117,7 @@ return function (t)
     esperar(m.jugador.x == m.inicio.x)
     m:jugar()
     for _ = 1, 70*60 do
-      local girar = m.aviso=="izquierda" and not m.jugador.izquierda
-      local volver = not m.aviso and m.jugador.izquierda and m.tiempo-m.oleada > -1
-      m:actualizar(1/60, {disparar=true,izquierda=girar,derecha=volver})
+      m:actualizar(1/60, {disparar=true})
     end
     esperar(m.estado == "jugando" and not m.jefe and m.bajas > 20 and m.vidas == 3)
     esperar(m.tiempo >= 60 and #m.enemigos == 0)

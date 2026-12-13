@@ -40,12 +40,9 @@ local function pollito(j, escala, m)
 end
 
 local function combate(m)
-  if m.aviso then
-    local x = m.camara+(m.aviso=="izquierda" and 22 or 938)
-    g.setColor(0.85,0.12,0.12)
-    g.circle("fill",x,447,17)
-    g.setColor(creme)
-    g.print("!",x-5,430,0,2,2)
+  if m.escudo then
+    g.setColor(0.4,1,1)
+    g.circle("line",m.jugador.x+14,m.jugador.y+18,31)
   end
   for _, e in ipairs(m.enemigos or {}) do
     local s = e.w/12
@@ -141,7 +138,7 @@ local function marcador(m)
   g.setColor(tinta)
   g.rectangle("fill",14,12,932,52,10)
   g.setColor(ouro)
-  g.print(math.min(100,math.floor(m.jugador.x/(m.ancho-130)*100)).."% >",30,25,0,1.5,1.5)
+  g.print(math.min(100,math.floor(m.jugador.x/(m.ancho-560)*100)).."% >",30,25,0,1.5,1.5)
   for i=1,3 do
     g.setColor(i<=m.vidas and creme or {0.34,0.29,0.45})
     g.ellipse("fill",132+i*23,37,8,11)
@@ -205,11 +202,20 @@ local function vista(m,w,h,offset)
   g.translate(-math.floor(m.camara or 0),0)
   if m.tramos then
     g.setColor(tinta)
-    g.rectangle("fill",m.ancho-130,354,6,146)
+    g.rectangle("fill",m.ancho-560,354,6,146)
     g.setColor(ouro)
-    g.polygon("fill",m.ancho-124,354,m.ancho-58,378,m.ancho-124,402)
+    g.polygon("fill",m.ancho-554,354,m.ancho-488,378,m.ancho-554,402)
   end
   for _, p in ipairs(m.plataformas) do
+    if p.grano then
+      local cx,cy=p.x+p.w/2,p.y-24+3*math.sin(m.tiempo*5)
+      g.setColor(tinta)
+      g.ellipse("fill",cx,cy,10,13)
+      g.setColor(ouro)
+      g.ellipse("fill",cx,cy,8,11)
+      g.setColor(creme)
+      g.rectangle("fill",cx-4,cy-7,4,6)
+    end
     g.setColor(0.24, 0.16, 0.25)
     g.rectangle("fill", p.x, p.y, p.w, p.h)
     g.setColor(0.61, 0.33, 0.23)

@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- Los granos dorados conceden un escudo de un impacto, sin acumulación. Los enemigos entran por la derecha en dos alturas y cada quinto cangrejo resiste tres impactos. El jefe aparece por la derecha y puede cambiar de dirección dentro de la arena.
+
 - R-70. P inicia dos recorridos simultáneos independientes con el mismo teclado, sin colisiones entre jugadores. J1 usa A/D, espacio y X. J2 usa flechas y M. TAB pausa ambos.
 
 - Al reabrir LÖVE para cargar main.lua, el panel volvió a registrar los requisitos previos con el minuto de reanudación. Para el orden original usé los minutos de la consulta de estado del servidor. No modifiqué el archivo generado.
