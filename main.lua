@@ -24,6 +24,7 @@ local ENDPOINT = os.getenv("TM_ENDPOINT") or
   "https://script.google.com/macros/s/AKfycbzAnxZy6WchTCI93EArs_-bHfEhOm0XoBSa7HhuLEgi6egs6KLzQ4miCovR7Y2A1GH5Ug/exec"
 
 local mundo, panel, correo, clave = nil, true, nil, nil
+local segundo
 local copiado = 0        -- segundos que queda el aviso en pantalla
 local copiadoQue = ""    -- qué se copió, para decirlo en el aviso
 local fallo = nil        -- el último error de tu código, si lo hubo
@@ -67,6 +68,7 @@ local function recargar()
       nuevo.jugador.x, nuevo.jugador.y = mundo.jugador.x, mundo.jugador.y
     end
     mundo = nuevo
+    segundo = nil
   end)
 
   if not ok then
@@ -150,11 +152,15 @@ function love.update(dt)
   -- y el resto sigue vivo.
   local ok, err = pcall(function ()
     mundo:actualizar(dt, {
-      izquierda = love.keyboard.isDown("left", "a"),
-      derecha = love.keyboard.isDown("right", "d"),
-      saltar = love.keyboard.isDown("space", "up", "w"),
+      izquierda = love.keyboard.isDown("a") or (not segundo and love.keyboard.isDown("left")),
+      derecha = love.keyboard.isDown("d") or (not segundo and love.keyboard.isDown("right")),
+      saltar = love.keyboard.isDown("space","w") or (not segundo and love.keyboard.isDown("up")),
       disparar = love.keyboard.isDown("x"),
     })
+    if segundo then
+      segundo:actualizar(dt,{izquierda=love.keyboard.isDown("left"),derecha=love.keyboard.isDown("right"),
+        saltar=love.keyboard.isDown("up"),disparar=love.keyboard.isDown("m")})
+    end
   end)
   if not ok then fallo = tostring(err) end
 end
@@ -164,7 +170,7 @@ function love.draw()
   if plan.activo then plan.dibujar(); return end
 
   love.graphics.push("all")
-  local ok, err = pcall(pintar.mundo, mundo)
+  local ok, err = pcall(pintar.mundo, mundo, segundo)
   love.graphics.pop()
   if not ok then fallo = tostring(err) end
 
@@ -196,6 +202,7 @@ function love.textinput(t)
 end
 
 local function jugar()
+  segundo = nil
   mundo:jugar()
   panel = false
 end
@@ -205,7 +212,19 @@ function love.keypressed(tecla)
   if decision.teclado(tecla, requisitos) then return end
   decision.cerrarAviso(requisitos)
   if tecla == "f1" then panel = not panel end
-  if tecla == "tab" then mundo:pausar(); return end
+  if tecla == "tab" then mundo:pausar(); if segundo then segundo:pausar() end; return end
+  if tecla=="p" and mundo.estado~="pausa" then
+    jugar()
+    segundo=motor.nuevo()
+    segundo:jugar()
+    return
+  end
+  if segundo and (tecla=="return" or tecla=="r") then
+    if mundo.estado=="pausa" or segundo.estado=="pausa" then return end
+    if tecla=="r" then mundo:jugar(); segundo:jugar()
+    elseif mundo.estado~="jugando" and segundo.estado~="jugando" then jugar() end
+    return
+  end
   if mundo.estado == "pausa" and tecla=="r" then return end
   if tecla == "return" and mundo.estado ~= "jugando" and mundo.estado ~= "pausa" then jugar() end
   -- Terminar antes es un resultado, no una rendición: quien ya tiene lo suyo
@@ -239,6 +258,7 @@ function love.wheelmoved(_, dy)
 end
 
 function love.mousepressed(x, y, boton)
+  if segundo then return end
   if boton ~= 1 or plan.activo or decision.bloquea() or mundo.estado == "jugando" or mundo.estado == "pausa" then return end
   if pintar.enBoton(x,y) then jugar() end
 end

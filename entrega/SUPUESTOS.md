@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- R-70. P inicia dos recorridos simultáneos independientes con el mismo teclado, sin colisiones entre jugadores. J1 usa A/D, espacio y X. J2 usa flechas y M. TAB pausa ambos.
+
 - Al reabrir LÖVE para cargar main.lua, el panel volvió a registrar los requisitos previos con el minuto de reanudación. Para el orden original usé los minutos de la consulta de estado del servidor. No modifiqué el archivo generado.
 
 - R-24. La superficie dorada se desplaza horizontalmente. Solo transporta a quien esté apoyado. El desplazamiento se limita contra paredes y la plataforma se detiene al alcanzar al jugador de lado.

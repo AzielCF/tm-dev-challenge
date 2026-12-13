@@ -7,6 +7,19 @@
 return function (t)
   local motor = require("src.motor")
 
+  t("dos participantes tienen movimiento, cámara y disparos independientes", function (esperar)
+    local a,b=motor.nuevo(),motor.nuevo()
+    a:jugar()
+    b:jugar()
+    for _=1,100 do
+      a:actualizar(1/60,{derecha=true})
+      b:actualizar(1/60,{disparar=true})
+    end
+    esperar(a.camara>0 and b.camara==0)
+    esperar(#a.disparos==0 and #b.disparos>0)
+    esperar(a.jugador.x>b.jugador.x and a.enemigos~=b.enemigos)
+  end)
+
   t("la plataforma transporta sin vibrar ni empujar contra obstáculos", function (esperar)
     local m=motor.nuevo()
     local p,j=m.plataformas[2],m.jugador

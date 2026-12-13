@@ -192,10 +192,9 @@ local function paisaje(tema)
   end
 end
 
-function pintar.mundo(m)
-  love.graphics.clear(0.07, 0.08, 0.11)
-
-  local escala, x, y = mundos.vista(g.getDimensions())
+local function vista(m,w,h,offset)
+  local escala, x, y = mundos.vista(w,h)
+  x=x+offset
   if escala <= 0 then return end
   g.setScissor(x, y, 960 * escala, m.alto * escala)
   g.translate(x, y)
@@ -242,6 +241,27 @@ function pintar.mundo(m)
   g.setColor(creme)
   g.printf("A / D   Mover     ESPACIO   Saltar     X   Disparar     R   Reiniciar     TAB   Pausa     F1   Panel",0,516,960,"center")
   love.graphics.setColor(1, 1, 1)
+end
+
+function pintar.mundo(m,segundo)
+  g.clear(0.07,0.08,0.11)
+  local w,h=g.getDimensions()
+  if segundo then
+    for i,juego in ipairs({m,segundo}) do
+      g.push("all")
+      vista(juego,w/2-2,h,(i-1)*(w/2+2))
+      g.pop()
+    end
+    g.setColor(creme)
+    g.printf("J1   A / D   ·   Espacio   ·   X",0,14,w/2,"center")
+    g.printf("J2   Flechas   ·   Arriba   ·   M",w/2,14,w/2,"center")
+  else
+    vista(m,w,h,0)
+    if m.estado=="menu" then
+      g.setColor(tinta)
+      g.printf("P   ·   Dos jugadores",0,355,960,"center")
+    end
+  end
 end
 
 -- Cuánto está bajada la lista de requisitos, y cuánto se puede bajar.
