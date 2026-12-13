@@ -61,6 +61,7 @@ local function recargar()
     pintar = require("src.pintar")
     local nuevo = motor.nuevo(nil, nil, mundo and mundo.nivel)
     nuevo.estado = "menu"
+    nuevo.record = mundo and mundo.record or 0
     -- Se conserva dónde estabas: recargar no debería devolverte al principio.
     if mundo and mundo.jugador and nuevo.jugador then
       nuevo.jugador.x, nuevo.jugador.y = mundo.jugador.x, mundo.jugador.y
@@ -117,6 +118,7 @@ function love.load(args)
   -- sin acordarse del argumento.
   if not requisitos.run and not plan.activo then requisitos.reanudar(ENDPOINT) end
 
+  love.window.setTitle("Pios Battle | TailorMind")
   mundo = motor.nuevo()
   mundo.estado = "menu"
 end

@@ -21,7 +21,7 @@ local IMPULSO = 620        -- px/s al saltar
 --- Un mundo nuevo, con su suelo y sus plataformas.
 function motor.nuevo(ancho, alto, indice)
   local m = setmetatable({}, motor)
-  m.nivel = indice or 1
+  m.nivel, m.record = indice or 1, 0
   local nivel = mundos.niveles[m.nivel]
   m.mundo = nivel.mundo
   m.ancho, m.alto = ancho or mundos.ancho, alto or mundos.alto
@@ -36,7 +36,9 @@ function motor.nuevo(ancho, alto, indice)
 end
 
 function motor:siguienteNivel()
-  return motor.nuevo(self.ancho, self.alto, self.nivel % #mundos.niveles + 1)
+  local nuevo = motor.nuevo(self.ancho, self.alto, self.nivel % #mundos.niveles + 1)
+  nuevo.record = self.record
+  return nuevo
 end
 
 local function solapan(a, b)

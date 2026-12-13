@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- R-91. El récord es la mayor cantidad de bajas en una partida de cualquier nivel durante la sesión. Se conserva con R, N y F5. Se reinicia al cerrar el juego porque no se especificó persistencia.
+
 - Pios Battle. Cada nivel dura 60 segundos más el despeje final. Los cangrejos que salen de pantalla se consideran esquivados. El ritmo cambia cada 20 segundos. X mantiene el disparo y R reinicia la partida del nivel actual.
 - Un contacto cuesta una vida. El huevo cae al primer apoyo inferior, se rompe y otorga 1,5 segundos de protección al reaparecer. Sin vidas se muestra la derrota. N permite probar cada mapa por separado.
 

@@ -119,9 +119,11 @@ function pintar.mundo(m)
   if m.estado == "jugando" then
     combate(m)
     g.setColor(tema.texto)
-    g.print(("VIDAS %d     BAJAS %d     %d s     X dispara"):format(
-      m.vidas,m.bajas,math.max(0,math.ceil(60-m.tiempo))),14,38,0,1.4,1.4)
+    g.print(("VIDAS %d    BAJAS %d    RÉCORD %d    %d s    X dispara"):format(
+      m.vidas,m.bajas,m.record,math.max(0,math.ceil(60-m.tiempo))),14,38,0,1.4,1.4)
   elseif m.estado then menu(m)
+    g.setColor(1,1,1)
+    g.printf("Récord de bajas: " .. m.record,300,226,360,"center")
   else pollito(m.jugador) end
 
   love.graphics.setColor(tema.texto)

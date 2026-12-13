@@ -62,6 +62,7 @@ function partida.actualizar(m, dt, entrada)
       if toca(d,e) then
         table.remove(m.enemigos,k)
         m.bajas = m.bajas + 1
+        m.record = math.max(m.record, m.bajas)
         quitar = true
         break
       end

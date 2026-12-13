@@ -18,6 +18,20 @@ return function (t)
     esperar(m.tiempo >= 60 and #m.enemigos == 0)
   end)
 
+  t("el récord se conserva al reiniciar y cambiar de mapa", function (esperar)
+    local m = motor.nuevo()
+    m:jugar()
+    for _ = 1, 360 do m:actualizar(1/60, {disparar=true}) end
+    local mejor = m.bajas
+    esperar(mejor > 1 and m.record == mejor)
+    m:jugar()
+    esperar(m.bajas == 0 and m.record == mejor)
+    m = m:siguienteNivel()
+    m:jugar()
+    for _ = 1, 120 do m:actualizar(1/60, {disparar=true}) end
+    esperar(m.bajas == 1 and m.record == mejor)
+  end)
+
   t("tres impactos terminan la partida y jugar restaura las vidas", function (esperar)
     local m = motor.nuevo()
     m:jugar()
