@@ -30,11 +30,15 @@
 ## Lo que dejé fuera, y por qué
 
 - R-01. No cambié las utilidades de reloj, conteo y porcentaje porque el movimiento no las utiliza.
+- Alcance interno acotado en los 8 requisitos: evalué todos los requisitos recibidos según mi plan sellado y entraron en versión simple porque la separación `motor`/`pintar` permitió integrarlos rápido sin romper lo existente. Lo que sí dejé fuera deliberadamente fue: audio y efectos de sonido, persistencia en disco del récord, colisiones entre jugadores y récord compartido en R-70, patrones de ataque propios del jefe final y publicación web productiva.
 
 ## Lo que me dio la IA y no verifiqué
 
-- Pendiente de prueba manual de la progresión y del equilibrio de dificultad. En simulación a 30 y 60 Hz se completa el recorrido con saltos, disparos y cambios de dirección en unos 67 segundos.
+- La verificación web en Chrome y Edge (36/36 y comprobación visual) la ejecutó el agente en una compilación local temporal tras el cierre; no fue desplegada ni probada en un entorno web público.
 
-- R-13. Pendiente de validación manual y web.
+## Nota de cierre (post-reloj, sin cambios de código sobre `1679557`)
 
-- R-01. Prueba manual aprobada. Pendiente de ejecución web. En escritorio se probaron las colisiones a 30 y 60 Hz y el dibujo con tres anchos de ventana.
+- Entre los minutos 29 y 37 estuve revisando el código generado por bloques y probando manualmente el juego completo para verificar que nada estuviera roto (por eso también demoré antes de aprobar los cambios); al notar que resultaba demasiado fácil/aburrido y sin incentivo para subir a las plataformas, activé la prórroga de 10 minutos para agregar escudos en plataformas altas y oleadas desde la derecha.
+- Feedback sobre la herramienta del reto (v1): en la pantalla de decisión del minuto 30, la tecla `2` del teclado numérico (`kp2`) no se reconocía (solo el `2` de la fila superior), lo que retrasó el registro de la prórroga hasta el minuto 37. Además, al cerrar y reabrir `love .` tras editar `main.lua`, `entrega/REQUISITOS-RECIBIDOS.md` duplicó los requisitos previos.
+- Varios commits se agruparon por un bloqueo temporal con una regla local de validación (`gentle-ai`), y el último commit de código (`1679557`) quedó unos 21 segundos después del minuto 40.
+- Tras cerrar el último commit de código (`1679557`), se verificó la compatibilidad web en local (Chrome y Edge, 36/36 pruebas y comprobación visual) fuera del repositorio, sin modificar el código entregado.
