@@ -201,14 +201,22 @@ function pintar.mundo(m)
     end
   end
 
-  if m.estado == "jugando" then
+  if m.estado == "jugando" or m.estado == "pausa" then
     combate(m)
     marcador(m)
+    if m.estado == "pausa" then
+      g.setColor(0.07,0.04,0.18,0.76)
+      g.rectangle("fill",0,0,960,540)
+      g.setColor(ouro)
+      g.printf("PAUSA",0,214,320,"center",0,3,3)
+      g.setColor(creme)
+      g.printf("TAB para continuar   ·   El reloj del reto sigue activo",0,280,960,"center")
+    end
   elseif m.estado then menu(m)
   else pollito(m.jugador) end
 
   g.setColor(creme)
-  g.printf("A / D   Mover       ESPACIO   Saltar       X   Disparar       R   Reiniciar       N   Nivel       TAB   Panel",0,516,960,"center")
+  g.printf("A / D   Mover     ESPACIO   Saltar     X   Disparar     R   Reiniciar     N   Nivel     TAB   Pausa     F1   Panel",0,516,960,"center")
   love.graphics.setColor(1, 1, 1)
 end
 

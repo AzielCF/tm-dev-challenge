@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- R-94. TAB pausa y reanuda la simulación. F1 alterna el panel. La evaluación y su reloj siguen activos.
+
 - El maíz cambia automáticamente a explosivo, perseguidor y metralleta a las 3, 6 y 10 bajas del nivel. El daño reinicia el crecimiento visual, no el arma. La colisión del pollito se mantiene estable. Cada nivel empieza con tres vidas y maíz normal.
 - Al superar un nivel, Jugar avanza al siguiente. Solo el tercero añade un jefe después de los 60 segundos. El reloj se pausa durante la reaparición.
 

@@ -7,6 +7,19 @@
 return function (t)
   local motor = require("src.motor")
 
+  t("la pausa congela el mundo y otro TAB lo reanuda", function (esperar)
+    local m=motor.nuevo()
+    m:jugar()
+    m:actualizar(1/60)
+    local x,t=m.enemigos[1].x,m.tiempo
+    m:pausar()
+    m:actualizar(1,{derecha=true,disparar=true})
+    esperar(m.enemigos[1].x==x and m.tiempo==t and #m.disparos==0)
+    m:pausar()
+    m:actualizar(1/60)
+    esperar(m.tiempo>t)
+  end)
+
   t("el maíz cambia a las 3, 6 y 10 bajas y el daño corta la racha", function (esperar)
     local m = motor.nuevo()
     local maiz = require("src.core.maiz")

@@ -99,6 +99,11 @@ function motor:actualizar(dt, entrada)
   return self
 end
 
+function motor:pausar()
+  if self.estado == "jugando" then self.estado = "pausa"
+  elseif self.estado == "pausa" then self.estado = "jugando" end
+end
+
 function motor:jugar()
   self:reiniciar()
   self.huevo = nil

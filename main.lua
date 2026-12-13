@@ -205,9 +205,11 @@ function love.keypressed(tecla)
   if plan.teclado(tecla) then return end
   if decision.teclado(tecla, requisitos) then return end
   decision.cerrarAviso(requisitos)
-  if tecla == "tab" then panel = not panel end
+  if tecla == "f1" then panel = not panel end
+  if tecla == "tab" then mundo:pausar(); return end
+  if mundo.estado == "pausa" and (tecla=="n" or tecla=="r") then return end
   if tecla == "n" and mundo then mundo = mundo:siguienteNivel(); mundo:jugar() end
-  if tecla == "return" and mundo.estado ~= "jugando" then jugar() end
+  if tecla == "return" and mundo.estado ~= "jugando" and mundo.estado ~= "pausa" then jugar() end
   -- Terminar antes es un resultado, no una rendición: quien ya tiene lo suyo
   -- acabado y probado no gana nada mirando el reloj.
   if tecla == "e" then decision.terminarYa(requisitos) end
@@ -239,6 +241,6 @@ function love.wheelmoved(_, dy)
 end
 
 function love.mousepressed(x, y, boton)
-  if boton ~= 1 or plan.activo or decision.bloquea() or mundo.estado == "jugando" then return end
+  if boton ~= 1 or plan.activo or decision.bloquea() or mundo.estado == "jugando" or mundo.estado == "pausa" then return end
   if pintar.enBoton(x,y) then jugar() end
 end
