@@ -195,13 +195,19 @@ function love.textinput(t)
   if plan.activo then plan.texto(t) else decision.texto(t) end
 end
 
+local function jugar()
+  if mundo.estado == "victoria" then mundo = mundo:siguienteNivel() end
+  mundo:jugar()
+  panel = false
+end
+
 function love.keypressed(tecla)
   if plan.teclado(tecla) then return end
   if decision.teclado(tecla, requisitos) then return end
   decision.cerrarAviso(requisitos)
   if tecla == "tab" then panel = not panel end
   if tecla == "n" and mundo then mundo = mundo:siguienteNivel(); mundo:jugar() end
-  if tecla == "return" and mundo.estado ~= "jugando" then mundo:jugar() end
+  if tecla == "return" and mundo.estado ~= "jugando" then jugar() end
   -- Terminar antes es un resultado, no una rendición: quien ya tiene lo suyo
   -- acabado y probado no gana nada mirando el reloj.
   if tecla == "e" then decision.terminarYa(requisitos) end
@@ -234,5 +240,5 @@ end
 
 function love.mousepressed(x, y, boton)
   if boton ~= 1 or plan.activo or decision.bloquea() or mundo.estado == "jugando" then return end
-  if pintar.enBoton(x,y) then mundo:jugar() end
+  if pintar.enBoton(x,y) then jugar() end
 end

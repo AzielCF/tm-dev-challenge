@@ -2,6 +2,9 @@
 
 ## Lo que asumí
 
+- El maíz cambia automáticamente a explosivo, perseguidor y metralleta a las 3, 6 y 10 bajas del nivel. El daño reinicia el crecimiento visual, no el arma. La colisión del pollito se mantiene estable. Cada nivel empieza con tres vidas y maíz normal.
+- Al superar un nivel, Jugar avanza al siguiente. Solo el tercero añade un jefe después de los 60 segundos. El reloj se pausa durante la reaparición.
+
 - R-91. El récord es la mayor cantidad de bajas en una partida de cualquier nivel durante la sesión. Se conserva con R, N y F5. Se reinicia al cerrar el juego porque no se especificó persistencia.
 
 - Pios Battle. Cada nivel dura 60 segundos más el despeje final. Los cangrejos que salen de pantalla se consideran esquivados. El ritmo cambia cada 20 segundos. X mantiene el disparo y R reinicia la partida del nivel actual.
@@ -19,6 +22,8 @@
 - R-01. No cambié las utilidades de reloj, conteo y porcentaje porque el movimiento no las utiliza.
 
 ## Lo que me dio la IA y no verifiqué
+
+- Pendiente de prueba manual de la progresión y del equilibrio de dificultad. En simulación a 60 Hz se superan los tres niveles al girar con los avisos. Mantener solo X acaba en derrota.
 
 - R-13. Pendiente de validación manual y web.
 

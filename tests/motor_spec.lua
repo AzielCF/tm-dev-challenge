@@ -7,13 +7,62 @@
 return function (t)
   local motor = require("src.motor")
 
+  t("el maíz cambia a las 3, 6 y 10 bajas y el daño corta la racha", function (esperar)
+    local m = motor.nuevo()
+    local maiz = require("src.core.maiz")
+    m:jugar()
+    for i=1,10 do
+      m.enemigos={{}}
+      maiz.impactar(m,{tipo="normal"},1)
+      esperar(m.arma == (i<3 and "normal" or i<6 and "explosivo" or i<10 and "misil" or "rapido"))
+    end
+    esperar(m.escala == 1.5)
+    m.enemigos={{x=80,y=100,w=30,h=24,vx=0}}
+    m:actualizar(1/60)
+    esperar(m.escala==1 and m.racha==0 and m.arma=="rapido")
+  end)
+
+  t("explosión limitada al radio y misil hacia el objetivo cercano", function (esperar)
+    local maiz = require("src.core.maiz")
+    local m = motor.nuevo()
+    m:jugar()
+    for _, x in ipairs({0,60,200}) do table.insert(m.enemigos,{x=x,y=0,w=10,h=10}) end
+    maiz.impactar(m,{tipo="explosivo",x=0,y=0},1)
+    esperar(#m.enemigos==1 and m.bajas==2)
+    local d={tipo="misil",x=300,y=100,vx=500,vy=0}
+    maiz.mover(d,m.enemigos,1/60)
+    esperar(d.x<300 and d.y<100)
+  end)
+
+  t("solo el tercer nivel espera al jefe antes de la victoria", function (esperar)
+    for i=1,3 do
+      local m = motor.nuevo(nil,nil,i)
+      m:jugar()
+      m.tiempo,m.oleada=59.9,61
+      m:actualizar(1/60)
+      esperar(not m.jefe)
+      for _=1,10 do m:actualizar(1/60) end
+      if i==3 then
+        esperar(m.jefe and m.estado=="jugando")
+        m.jefe.salud=2
+        for _=1,180 do m:actualizar(1/60,{disparar=true}) end
+        esperar(m.jefe.salud==0)
+      else esperar(not m.jefe) end
+      esperar(m.estado=="victoria")
+    end
+  end)
+
   t("el menú espera y el maíz permite terminar la partida", function (esperar)
     local m = motor.nuevo()
     m.estado = "menu"
     m:actualizar(1/60, {derecha=true})
     esperar(m.jugador.x == m.inicio.x)
     m:jugar()
-    for _ = 1, 70*60 do m:actualizar(1/60, {disparar=true}) end
+    for _ = 1, 70*60 do
+      local girar = m.aviso=="izquierda" and not m.jugador.izquierda
+      local volver = not m.aviso and m.jugador.izquierda and m.tiempo-m.oleada > -1
+      m:actualizar(1/60, {disparar=true,izquierda=girar,derecha=volver})
+    end
     esperar(m.estado == "victoria" and m.bajas > 20 and m.vidas == 3)
     esperar(m.tiempo >= 60 and #m.enemigos == 0)
   end)
