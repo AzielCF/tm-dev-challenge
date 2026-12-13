@@ -29,7 +29,7 @@ function motor.nuevo(ancho, alto, indice)
   m.plataformas = {}
   for i, p in ipairs(nivel.plataformas) do
     m.plataformas[i] = { x = p.x, y = p.y + m.alto - mundos.alto,
-      w = i == 1 and m.ancho or p.w, h = p.h }
+      w = i == 1 and m.ancho or p.w, h = p.h, base=p.x, recorrido=p.recorrido }
   end
   m.inicio = { x = m.jugador.x, y = m.jugador.y }
   return m
@@ -52,6 +52,20 @@ function motor:actualizar(dt, entrada)
   if self.estado and self.estado ~= "jugando" then return self end
   if self.huevo then partida.actualizar(self, dt, entrada); return self end
 
+  self.fase = (self.fase or 0)+dt
+  local arrastre = 0
+  for _, p in ipairs(self.plataformas) do
+    if p.recorrido then
+      local x = p.base - p.recorrido*math.sin(self.fase*1.6)
+      if j.enSuelo and j.y+j.h==p.y and j.x+j.w>p.x and j.x<p.x+p.w then
+        arrastre = x-p.x
+      elseif j.y<p.y+p.h and j.y+j.h>p.y then
+        if j.x+j.w<=p.x then x=math.max(x,j.x+j.w)
+        elseif j.x>=p.x+p.w then x=math.min(x,j.x-p.w) end
+      end
+      p.x = x
+    end
+  end
   j.vx = 0
   if entrada.izquierda then j.vx = -VELOCIDAD end
   if entrada.derecha then j.vx = j.vx + VELOCIDAD end
@@ -66,10 +80,11 @@ function motor:actualizar(dt, entrada)
 
   -- Se mueve un eje cada vez: así una colisión en X no se come la de Y, que es
   -- de donde salen los bugs de atravesar esquinas.
-  j.x = j.x + j.vx * dt
+  local dx = j.vx*dt+arrastre
+  j.x = j.x + dx
   for _, p in ipairs(self.plataformas) do
     if solapan(j, p) then
-      if j.vx > 0 then j.x = p.x - j.w elseif j.vx < 0 then j.x = p.x + p.w end
+      if dx > 0 then j.x = p.x - j.w elseif dx < 0 then j.x = p.x + p.w end
     end
   end
 

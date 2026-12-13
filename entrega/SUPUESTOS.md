@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- R-24. La superficie dorada se desplaza horizontalmente. Solo transporta a quien esté apoyado. El desplazamiento se limita contra paredes y la plataforma se detiene al alcanzar al jugador de lado.
+
 - R-94. TAB pausa y reanuda la simulación. F1 alterna el panel. La evaluación y su reloj siguen activos.
 
 - El maíz cambia automáticamente a explosivo, perseguidor y metralleta a las 3, 6 y 10 bajas del nivel. El daño reinicia el crecimiento visual, no el arma. La colisión del pollito se mantiene estable. Cada nivel empieza con tres vidas y maíz normal.

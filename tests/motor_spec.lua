@@ -7,6 +7,19 @@
 return function (t)
   local motor = require("src.motor")
 
+  t("la plataforma transporta sin vibrar ni empujar contra obstáculos", function (esperar)
+    local m=motor.nuevo()
+    local p,j=m.plataformas[2],m.jugador
+    j.x,j.y,j.enSuelo=p.x+15,p.y-j.h,true
+    for _=1,300 do
+      m:actualizar(1/60)
+      esperar(math.abs(j.x-p.x-15)<0.001 and j.enSuelo and j.y+j.h==p.y)
+    end
+    table.insert(m.plataformas,{x=j.x-22,y=j.y,w=20,h=j.h})
+    local limite=j.x-2
+    for _=1,200 do m:actualizar(1/60); esperar(j.x>=limite) end
+  end)
+
   t("la pausa congela el mundo y otro TAB lo reanuda", function (esperar)
     local m=motor.nuevo()
     m:jugar()

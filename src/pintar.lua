@@ -194,6 +194,7 @@ function pintar.mundo(m)
     g.setColor(0.61, 0.33, 0.23)
     g.rectangle("fill", p.x + 2, p.y + 6, p.w - 4, p.h - 8)
     g.setColor(0.68, 0.92, 0.26)
+    if p.recorrido then g.setColor(ouro) end
     g.rectangle("fill", p.x, p.y, p.w, 6)
     g.setColor(0.30, 0.62, 0.21)
     for px = p.x, p.x + p.w - 10, 16 do
