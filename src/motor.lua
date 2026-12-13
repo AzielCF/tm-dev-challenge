@@ -9,6 +9,7 @@
   aquí, casi seguro que la lógica se está mezclando con el dibujo.
 ]]
 
+local mundos = require("src.core.mundos")
 local motor = {}
 motor.__index = motor
 
@@ -19,15 +20,14 @@ local IMPULSO = 620        -- px/s al saltar
 --- Un mundo nuevo, con su suelo y sus plataformas.
 function motor.nuevo(ancho, alto)
   local m = setmetatable({}, motor)
-  m.ancho, m.alto = ancho or 960, alto or 540
+  local nivel = mundos.dia
+  m.ancho, m.alto = ancho or nivel.ancho, alto or nivel.alto
   m.jugador = { x = 80, y = 100, vx = 0, vy = 0, w = 28, h = 36, enSuelo = false }
-  m.plataformas = {
-    { x = 0,   y = m.alto - 40, w = m.ancho, h = 40 },   -- el suelo
-    -- Cada escalón sube 90 px: el salto llega a unos 107 (IMPULSO² / 2·GRAVEDAD),
-    -- así que con más de eso la plataforma se ve pero no se alcanza.
-    { x = 220, y = m.alto - 130, w = 180, h = 18 },
-    { x = 480, y = m.alto - 220, w = 200, h = 18 },
-  }
+  m.plataformas = {}
+  for i, p in ipairs(nivel.plataformas) do
+    m.plataformas[i] = { x = p.x, y = p.y + m.alto - nivel.alto,
+      w = i == 1 and m.ancho or p.w, h = p.h }
+  end
   m.inicio = { x = m.jugador.x, y = m.jugador.y }
   return m
 end
@@ -43,7 +43,8 @@ function motor:actualizar(dt, entrada)
 
   j.vx = 0
   if entrada.izquierda then j.vx = -VELOCIDAD end
-  if entrada.derecha then j.vx = VELOCIDAD end
+  if entrada.derecha then j.vx = j.vx + VELOCIDAD end
+  if j.vx ~= 0 then j.izquierda = j.vx < 0 end
   if entrada.saltar and j.enSuelo then
     j.vy = -IMPULSO
     j.enSuelo = false
@@ -75,7 +76,7 @@ function motor:actualizar(dt, entrada)
     end
   end
 
-  -- No se sale por los lados.
+  if j.y < 0 then j.y, j.vy = 0, 0 end
   if j.x < 0 then j.x = 0 end
   if j.x + j.w > self.ancho then j.x = self.ancho - j.w end
 

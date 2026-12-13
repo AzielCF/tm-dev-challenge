@@ -1,22 +1,74 @@
 -- Lo que se ve. Nada de lógica aquí: si una decisión del juego acaba en este
 -- fichero, deja de poder probarse sin abrir una ventana.
 local pintar = {}
+local assets = require("src.core.assets")
+local mundos = require("src.core.mundos")
+local g = love.graphics
+
+local function pollito(j)
+  local sprite = assets.pollito
+  g.push()
+  g.translate(math.floor(j.x) + (j.izquierda and j.w or 0), math.floor(j.y))
+  g.scale(j.izquierda and -2 or 2, 2)
+  for y, fila in ipairs(sprite.pixeles) do
+    for x = 1, #fila do
+      local color = sprite.colores[fila:sub(x, x)]
+      if color then
+        g.setColor(color)
+        g.rectangle("fill", x - 1, y - 1, 1, 1)
+      end
+    end
+  end
+  g.pop()
+end
+
+local function paisaje()
+  g.setColor(0.44, 0.82, 0.96)
+  g.rectangle("fill", 0, 0, 960, 540)
+  g.setColor(1, 0.91, 0.51)
+  g.circle("fill", 764, 106, 48)
+  for i = 0, 3 do
+    local x, y = 52 + i * 264, 100 + i % 2 * 62
+    g.setColor(0.96, 1, 1)
+    g.rectangle("fill", x, y, 108, 16)
+    g.rectangle("fill", x + 16, y - 16, 72, 16)
+    g.rectangle("fill", x + 40, y - 28, 32, 12)
+  end
+  for x = 0, 959, 12 do
+    g.setColor(0.32, 0.70, 0.73)
+    g.rectangle("fill", x, 360 + 12 * math.floor(4 * math.sin(x / 72)), 12, 240)
+    g.setColor(0.22, 0.59, 0.51)
+    g.rectangle("fill", x, 436 + 8 * math.floor(3 * math.cos(x / 42)), 12, 140)
+  end
+end
 
 function pintar.mundo(m)
   love.graphics.clear(0.07, 0.08, 0.11)
 
-  love.graphics.setColor(0.18, 0.21, 0.27)
+  local escala, x, y = mundos.vista(g.getDimensions())
+  if escala <= 0 then return end
+  g.setScissor(x, y, m.ancho * escala, m.alto * escala)
+  g.translate(x, y)
+  g.scale(escala)
+  paisaje()
   for _, p in ipairs(m.plataformas) do
-    love.graphics.rectangle("fill", p.x, p.y, p.w, p.h, 3)
+    g.setColor(0.24, 0.16, 0.25)
+    g.rectangle("fill", p.x, p.y, p.w, p.h)
+    g.setColor(0.61, 0.33, 0.23)
+    g.rectangle("fill", p.x + 2, p.y + 6, p.w - 4, p.h - 8)
+    g.setColor(0.68, 0.92, 0.26)
+    g.rectangle("fill", p.x, p.y, p.w, 6)
+    g.setColor(0.30, 0.62, 0.21)
+    for px = p.x, p.x + p.w - 10, 16 do
+      g.rectangle("fill", px, p.y + 6, 10, 4)
+    end
   end
 
-  local j = m.jugador
-  love.graphics.setColor(0.31, 0.61, 0.98)
-  love.graphics.rectangle("fill", j.x, j.y, j.w, j.h, 4)
+  pollito(m.jugador)
 
-  love.graphics.setColor(0.55, 0.6, 0.7)
+  love.graphics.setColor(0.12, 0.16, 0.28)
   love.graphics.print(
-    "flechas o A/D · espacio salta · R reinicia · C copia · E entrega ya · " ..
+    "PIOS BATTLE   ·   flechas o A/D · espacio salta · R reinicia · C copia · E entrega ya · " ..
     "F5 recarga tu código · TAB esconde el panel", 14, 12)
   love.graphics.setColor(1, 1, 1)
 end

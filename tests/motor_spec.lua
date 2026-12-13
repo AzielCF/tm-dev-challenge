@@ -50,6 +50,55 @@ return function (t)
     return j.enSuelo and j.y + j.h == p.y and j.x + j.w > p.x and j.x < p.x + p.w
   end
 
+  t("las dos direcciones simultáneas se anulan", function (esperar)
+    local m = motor.nuevo()
+    local x = m.jugador.x
+    m:actualizar(1 / 60, { izquierda = true, derecha = true })
+    esperar(m.jugador.x == x and m.jugador.vx == 0, "se movió con ambas flechas")
+  end)
+
+  t("la vista centra el mundo completo sin deformarlo", function (esperar)
+    local vista = require("src.core.mundos").vista
+    local escala, x, y = vista(1280, 540)
+    esperar(escala == 1 and x == 160 and y == 0, "ventana ancha")
+    escala, x, y = vista(480, 540)
+    esperar(escala == 0.5 and x == 0 and y == 135, "ventana alta")
+  end)
+
+  for _, hz in ipairs({ 30, 60 }) do
+    local dt = 1 / hz
+    t("límites superior y derecho a " .. hz .. " Hz", function (esperar)
+      local m = motor.nuevo()
+      local j = m.jugador
+      j.x, j.y, j.vy = m.ancho - j.w - 1, 1, -400
+      m:actualizar(dt, { derecha = true })
+      esperar(j.x + j.w == m.ancho, "sale por la derecha")
+      esperar(j.y == 0 and j.vy == 0, "atraviesa el techo")
+      for _ = 1, hz do m:actualizar(dt, { derecha = true }) end
+      esperar(sobre(m, m.plataformas[1]), "falta suelo en el extremo derecho")
+    end)
+
+    t("las plataformas son sólidas por los cuatro lados a " .. hz .. " Hz", function (esperar)
+      local m = motor.nuevo()
+      local j = m.jugador
+      for i = 2, 3 do
+        local p = m.plataformas[i]
+        j.x, j.y, j.vy = p.x - j.w - 1, p.y, 0
+        m:actualizar(dt, { derecha = true })
+        esperar(j.x + j.w == p.x, "entra por la izquierda")
+        j.x, j.y, j.vy = p.x + p.w + 1, p.y, 0
+        m:actualizar(dt, { izquierda = true })
+        esperar(j.x == p.x + p.w, "entra por la derecha")
+        j.x, j.y, j.vy = p.x + 10, p.y + p.h + 1, -400
+        m:actualizar(dt, {})
+        esperar(j.y == p.y + p.h and j.vy == 0, "atraviesa la base")
+        j.y, j.vy = p.y - j.h - 1, 400
+        m:actualizar(dt, {})
+        esperar(sobre(m, p), "falló el aterrizaje")
+      end
+    end)
+  end
+
   t("desde el suelo se sube a la primera plataforma", function (esperar)
     local m = motor.nuevo()
     local p1 = m.plataformas[2]

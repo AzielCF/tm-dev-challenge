@@ -1,26 +1,14 @@
 # Supuestos y recortes
 
-Este archivo es parte de la entrega, no un anexo. Escríbelo mientras trabajas,
-no al final: al final no te va a dar tiempo.
-
 ## Lo que asumí
 
-Una línea por decisión que tuviste que tomar porque el requisito no la definía.
-Formato libre; el contenido importa más que la forma.
-
-- (ejemplo) *R-30 pide respetar el "modo silencioso" y eso no existe en ninguna
-  parte. Asumo que se refiere a no reproducir sonidos, lo implemento así y lo
-  dejo dicho aquí.*
+- R-01. El mundo mide 960 × 540 y se centra con escala uniforme al cambiar la ventana. El panel se mantiene independiente.
+- R-01. Las plataformas bloquean por las cuatro caras. Las direcciones opuestas se anulan. Mantener salto repite el salto al aterrizar, como en la base.
 
 ## Lo que dejé fuera, y por qué
 
-Lo mismo, para lo que no hiciste. Dejar algo fuera con el motivo escrito puntúa
-más que entregarlo a medias.
-
-- (ejemplo) *R-70, multijugador a pantalla partida: no cabe en el tiempo que
-  queda y tocaría el bucle entero. Prefiero entregar lo demás funcionando.*
+- R-01. No cambié las utilidades de reloj, conteo y porcentaje porque el movimiento no las utiliza.
 
 ## Lo que me dio la IA y no verifiqué
 
-Si algo salió del modelo y no lo comprobaste, dilo aquí. **No resta.** Lo que no
-sobrevive es entregarlo como propio sin haberlo mirado.
+- R-01. Prueba manual aprobada. Pendiente de ejecución web. En escritorio se probaron las colisiones a 30 y 60 Hz y el dibujo con tres anchos de ventana.
