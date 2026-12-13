@@ -7,6 +7,38 @@
 return function (t)
   local motor = require("src.motor")
 
+  t("el menú espera y el maíz permite terminar la partida", function (esperar)
+    local m = motor.nuevo()
+    m.estado = "menu"
+    m:actualizar(1/60, {derecha=true})
+    esperar(m.jugador.x == m.inicio.x)
+    m:jugar()
+    for _ = 1, 70*60 do m:actualizar(1/60, {disparar=true}) end
+    esperar(m.estado == "victoria" and m.bajas > 20 and m.vidas == 3)
+    esperar(m.tiempo >= 60 and #m.enemigos == 0)
+  end)
+
+  t("tres impactos terminan la partida y jugar restaura las vidas", function (esperar)
+    local m = motor.nuevo()
+    m:jugar()
+    for _ = 1, 40*30 do m:actualizar(1/30) end
+    esperar(m.estado == "derrota" and m.vidas == 0)
+    m:jugar()
+    esperar(m.vidas == 3 and m.tiempo == 0 and #m.enemigos == 0)
+  end)
+
+  t("el huevo cae y el pollito reaparece protegido en la misma columna", function (esperar)
+    local m = motor.nuevo()
+    m:jugar()
+    m.enemigos = {{x=80,y=100,w=32,h=24,vx=0}}
+    m:actualizar(1/60)
+    esperar(m.huevo and m.vidas == 2)
+    for _ = 1, 10 do m:actualizar(1/60) end
+    esperar(m.huevo.y > 100)
+    for _ = 1, 60 do m:actualizar(1/60) end
+    esperar(not m.huevo and m.jugador.x == 80 and m.jugador.y == 464 and m.proteccion > 0)
+  end)
+
   t("el jugador cae con la gravedad", function (esperar)
     local m = motor.nuevo()
     local y0 = m.jugador.y

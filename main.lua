@@ -60,6 +60,7 @@ local function recargar()
     motor = require("src.motor")
     pintar = require("src.pintar")
     local nuevo = motor.nuevo(nil, nil, mundo and mundo.nivel)
+    nuevo.estado = "menu"
     -- Se conserva dónde estabas: recargar no debería devolverte al principio.
     if mundo and mundo.jugador and nuevo.jugador then
       nuevo.jugador.x, nuevo.jugador.y = mundo.jugador.x, mundo.jugador.y
@@ -117,6 +118,7 @@ function love.load(args)
   if not requisitos.run and not plan.activo then requisitos.reanudar(ENDPOINT) end
 
   mundo = motor.nuevo()
+  mundo.estado = "menu"
 end
 
 function love.update(dt)
@@ -149,6 +151,7 @@ function love.update(dt)
       izquierda = love.keyboard.isDown("left", "a"),
       derecha = love.keyboard.isDown("right", "d"),
       saltar = love.keyboard.isDown("space", "up", "w"),
+      disparar = love.keyboard.isDown("x"),
     })
   end)
   if not ok then fallo = tostring(err) end
@@ -195,11 +198,12 @@ function love.keypressed(tecla)
   if decision.teclado(tecla, requisitos) then return end
   decision.cerrarAviso(requisitos)
   if tecla == "tab" then panel = not panel end
-  if tecla == "n" and mundo then mundo = mundo:siguienteNivel() end
+  if tecla == "n" and mundo then mundo = mundo:siguienteNivel(); mundo:jugar() end
+  if tecla == "return" and mundo.estado ~= "jugando" then mundo:jugar() end
   -- Terminar antes es un resultado, no una rendición: quien ya tiene lo suyo
   -- acabado y probado no gana nada mirando el reloj.
   if tecla == "e" then decision.terminarYa(requisitos) end
-  if tecla == "r" then fallo = nil; pcall(function () mundo:reiniciar() end) end
+  if tecla == "r" then fallo = nil; mundo:jugar() end
   -- Los requisitos se trabajan pegándoselos a tu agente de uno en uno, y en un
   -- lienzo no se pueden seleccionar con el ratón. Cada número copia el suyo;
   -- C los copia todos, para cuando quieras el panorama completo.
@@ -224,4 +228,9 @@ end
 
 function love.wheelmoved(_, dy)
   if panel then pintar.rueda(dy) end
+end
+
+function love.mousepressed(x, y, boton)
+  if boton ~= 1 or plan.activo or decision.bloquea() or mundo.estado == "jugando" then return end
+  if pintar.enBoton(x,y) then mundo:jugar() end
 end

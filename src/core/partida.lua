@@ -1,0 +1,85 @@
+local partida = {}
+
+function partida.iniciar(m)
+  m.estado, m.vidas, m.bajas = "jugando", 3, 0
+  m.tiempo, m.oleada, m.recarga, m.proteccion = 0, 0, 0, 0
+  m.enemigos, m.disparos = {}, {}
+end
+
+local function toca(a, b)
+  return a.x < b.x+b.w and b.x < a.x+a.w and a.y < b.y+b.h and b.y < a.y+a.h
+end
+
+local function morir(m)
+  local j = m.jugador
+  m.vidas = m.vidas - 1
+  m.huevo = {x=j.x, y=j.y, vy=0, edad=0, origen=j.y}
+end
+
+local function renacer(m, dt)
+  local h, j = m.huevo, m.jugador
+  h.edad = h.edad + dt
+  h.vy = h.vy + 1800 * dt
+  local piso = m.plataformas[1].y
+  for _, p in ipairs(m.plataformas) do
+    if h.x+j.w > p.x and h.x < p.x+p.w and h.origen+j.h <= p.y then
+      piso = math.min(piso, p.y)
+    end
+  end
+  h.y = math.min(piso-j.h, h.y+h.vy*dt)
+  if h.y == piso-j.h then
+    h.rotura = (h.rotura or 0) + dt
+    if h.rotura >= 0.55 then
+      m.huevo = nil
+      if m.vidas == 0 then m.estado = "derrota"; return end
+      j.x, j.y, j.vx, j.vy, j.enSuelo = h.x, h.y, 0, 0, true
+      m.proteccion = 1.5
+    end
+  end
+end
+
+function partida.actualizar(m, dt, entrada)
+  if m.huevo then renacer(m, dt); return end
+  local j = m.jugador
+  m.tiempo = m.tiempo + dt
+  m.proteccion = math.max(0, m.proteccion-dt)
+  m.recarga = math.max(0, m.recarga-dt)
+  if entrada.disparar and m.recarga == 0 then
+    m.recarga = 0.24
+    table.insert(m.disparos, {x=j.x+10, y=j.y+20, w=10, h=7, vx=j.izquierda and -520 or 520})
+  end
+  if m.tiempo < 60 and m.tiempo >= m.oleada then
+    local derecha = j.x < m.ancho/2
+    table.insert(m.enemigos, {x=derecha and m.ancho-36 or 0, y=m.plataformas[1].y-26,
+      w=36, h=26, vx=derecha and -110 or 110})
+    m.oleada = m.tiempo + (m.tiempo < 20 and 2 or m.tiempo < 40 and 4 or 1.25)
+  end
+  for i = #m.disparos, 1, -1 do
+    local d = m.disparos[i]
+    d.x = d.x + d.vx*dt
+    local quitar = d.x < -d.w or d.x > m.ancho
+    for k, e in ipairs(m.enemigos) do
+      if toca(d,e) then
+        table.remove(m.enemigos,k)
+        m.bajas = m.bajas + 1
+        quitar = true
+        break
+      end
+    end
+    if quitar then table.remove(m.disparos,i) end
+  end
+  for i = #m.enemigos, 1, -1 do
+    local e = m.enemigos[i]
+    e.x = e.x + e.vx*dt
+    if e.x < -e.w or e.x > m.ancho then
+      table.remove(m.enemigos,i)
+    elseif m.proteccion == 0 and toca(e,j) then
+      table.remove(m.enemigos,i)
+      morir(m)
+      return
+    end
+  end
+  if m.tiempo >= 60 and #m.enemigos == 0 then m.estado = "victoria" end
+end
+
+return partida

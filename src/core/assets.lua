@@ -1,4 +1,14 @@
 return {
+  cangrejo = {
+    "r.r......r.r",
+    "rrr.n..n.rrr",
+    ".r.rrrrrr.r.",
+    "..rrrrrrrr..",
+    ".rrrnnnnrrr.",
+    "..rrrrrrrr..",
+    ".r.r....r.r.",
+    "r..r....r..r",
+  },
   pollito = {
     colores = {
       n = {0.18, 0.11, 0.21}, a = {1, 0.84, 0.16},

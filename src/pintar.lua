@@ -22,6 +22,57 @@ local function pollito(j)
   g.pop()
 end
 
+local function combate(m)
+  for _, e in ipairs(m.enemigos or {}) do
+    for y, fila in ipairs(assets.cangrejo) do
+      for x = 1, #fila do
+        local c = fila:sub(x,x)
+        if c ~= "." then
+          if c == "r" then g.setColor(0.94,0.15,0.13) else g.setColor(0.12,0.06,0.16) end
+          g.rectangle("fill", math.floor(e.x)+(x-1)*3, e.y+2+(y-1)*3, 3, 3)
+        end
+      end
+    end
+  end
+  g.setColor(1,0.84,0.08)
+  for _, d in ipairs(m.disparos or {}) do g.rectangle("fill",d.x,d.y,d.w,d.h,3) end
+  local h = m.huevo
+  if h then
+    local function explosion(y,t)
+      if t > 0.32 then return end
+      for i = 1, 12 do
+        g.rectangle("fill",h.x+11+math.cos(i*0.524)*t*130,y+16+math.sin(i*0.524)*t*130,6,6)
+      end
+    end
+    explosion(h.origen,h.edad)
+    g.setColor(1,1,0.9)
+    if (h.rotura or 0) < 0.28 then g.ellipse("fill",h.x+14,h.y+22,10,14)
+    else explosion(h.y,h.rotura-0.28) end
+  elseif m.estado == "jugando" and math.floor(m.proteccion*10)%2 == 0 then
+    pollito(m.jugador)
+  end
+end
+
+function pintar.enBoton(px,py)
+  local s,x,y = mundos.vista(g.getDimensions())
+  return px >= x+380*s and px <= x+580*s and py >= y+250*s and py <= y+296*s
+end
+
+local titulos = {menu="PIOS BATTLE",victoria="¡VICTORIA!",derrota="FIN DE PARTIDA"}
+local function menu(m)
+  g.setColor(0.09,0.08,0.22,0.94)
+  g.rectangle("fill",300,124,360,188,12)
+  g.setColor(1,0.88,0.24)
+  g.printf(titulos[m.estado],300,145,120,"center",0,3,3)
+  g.setColor(1,1,1)
+  g.printf("Sobrevive 60 segundos · X dispara maíz",300,206,360,"center")
+  g.setColor(1,0.79,0.13)
+  g.rectangle("fill",380,250,200,46,6)
+  g.setColor(0.13,0.08,0.21)
+  g.printf("JUGAR",380,258,100,"center",0,2,2)
+  pollito({x=80,y=464})
+end
+
 local function paisaje(tema)
   g.setColor(tema.cielo)
   g.rectangle("fill", 0, 0, 960, 540)
@@ -65,7 +116,13 @@ function pintar.mundo(m)
     end
   end
 
-  pollito(m.jugador)
+  if m.estado == "jugando" then
+    combate(m)
+    g.setColor(tema.texto)
+    g.print(("VIDAS %d     BAJAS %d     %d s     X dispara"):format(
+      m.vidas,m.bajas,math.max(0,math.ceil(60-m.tiempo))),14,38,0,1.4,1.4)
+  elseif m.estado then menu(m)
+  else pollito(m.jugador) end
 
   love.graphics.setColor(tema.texto)
   love.graphics.print(

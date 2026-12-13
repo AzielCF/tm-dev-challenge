@@ -2,6 +2,9 @@
 
 ## Lo que asumí
 
+- Pios Battle. Cada nivel dura 60 segundos más el despeje final. Los cangrejos que salen de pantalla se consideran esquivados. El ritmo cambia cada 20 segundos. X mantiene el disparo y R reinicia la partida del nivel actual.
+- Un contacto cuesta una vida. El huevo cae al primer apoyo inferior, se rompe y otorga 1,5 segundos de protección al reaparecer. Sin vidas se muestra la derrota. N permite probar cada mapa por separado.
+
 - R-17. Se conserva el impulso y se aumenta la gravedad solo al caer para mantener el alcance vertical sin cambiar mapas.
 
 - R-13. Un archivo Lua exclusivamente declarativo contiene las tres distribuciones. N permite recorrerlas en ciclo desde el inicio de cada mapa para probarlas. Se reutilizan dos ambientes, día y noche.

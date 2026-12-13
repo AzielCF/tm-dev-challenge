@@ -10,6 +10,7 @@
 ]]
 
 local mundos = require("src.core.mundos")
+local partida = require("src.core.partida")
 local motor = {}
 motor.__index = motor
 
@@ -46,6 +47,8 @@ end
 function motor:actualizar(dt, entrada)
   local j = self.jugador
   entrada = entrada or {}
+  if self.estado and self.estado ~= "jugando" then return self end
+  if self.huevo then partida.actualizar(self, dt, entrada); return self end
 
   j.vx = 0
   if entrada.izquierda then j.vx = -VELOCIDAD end
@@ -89,8 +92,15 @@ function motor:actualizar(dt, entrada)
 
   -- Si se cae del mundo, vuelve a empezar.
   if j.y > self.alto + 200 then self:reiniciar() end
+  if self.estado then partida.actualizar(self, dt, entrada) end
 
   return self
+end
+
+function motor:jugar()
+  self:reiniciar()
+  self.huevo = nil
+  partida.iniciar(self)
 end
 
 function motor:reiniciar()
