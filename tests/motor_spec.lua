@@ -99,6 +99,33 @@ return function (t)
     end)
   end
 
+  t("tres niveles distintos vuelven al primero sin compartir estado", function (esperar)
+    local m = motor.nuevo()
+    m.plataformas[2].x = -1
+    for _, i in ipairs({2, 3, 1}) do
+      m = m:siguienteNivel()
+      esperar(m.nivel == i and #m.plataformas == i + 2, "nivel incorrecto")
+      esperar(m.plataformas[2].x > 0, "datos modificados")
+      esperar(m.jugador.x == m.inicio.x, "posición inicial")
+    end
+  end)
+
+  t("cada salto entre plataformas se puede completar", function (esperar)
+    for i = 1, 3 do
+      local m = motor.nuevo(nil, nil, i)
+      for k = 2, #m.plataformas do
+        local j, origen, meta = m.jugador, m.plataformas[k - 1], m.plataformas[k]
+        j.x = k == 2 and m.inicio.x or origen.x + origen.w - j.w
+        j.y, j.vy, j.enSuelo = origen.y - j.h, 0, true
+        for paso = 1, 90 do
+          m:actualizar(1 / 60, {derecha = j.x < meta.x + 12, saltar = paso == 1})
+          if sobre(m, meta) then break end
+        end
+        esperar(sobre(m, meta), "nivel " .. i .. ", plataforma " .. k)
+      end
+    end
+  end)
+
   t("desde el suelo se sube a la primera plataforma", function (esperar)
     local m = motor.nuevo()
     local p1 = m.plataformas[2]

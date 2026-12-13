@@ -59,7 +59,7 @@ local function recargar()
   local ok, err = pcall(function ()
     motor = require("src.motor")
     pintar = require("src.pintar")
-    local nuevo = motor.nuevo()
+    local nuevo = motor.nuevo(nil, nil, mundo and mundo.nivel)
     -- Se conserva dónde estabas: recargar no debería devolverte al principio.
     if mundo and mundo.jugador and nuevo.jugador then
       nuevo.jugador.x, nuevo.jugador.y = mundo.jugador.x, mundo.jugador.y
@@ -195,6 +195,7 @@ function love.keypressed(tecla)
   if decision.teclado(tecla, requisitos) then return end
   decision.cerrarAviso(requisitos)
   if tecla == "tab" then panel = not panel end
+  if tecla == "n" and mundo then mundo = mundo:siguienteNivel() end
   -- Terminar antes es un resultado, no una rendición: quien ya tiene lo suyo
   -- acabado y probado no gana nada mirando el reloj.
   if tecla == "e" then decision.terminarYa(requisitos) end

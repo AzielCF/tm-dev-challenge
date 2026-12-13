@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- R-13. Un archivo Lua exclusivamente declarativo contiene las tres distribuciones. N permite recorrerlas en ciclo desde el inicio de cada mapa para probarlas. Se reutilizan dos ambientes, día y noche.
+
 - R-01. El mundo mide 960 × 540 y se centra con escala uniforme al cambiar la ventana. El panel se mantiene independiente.
 - R-01. Las plataformas bloquean por las cuatro caras. Las direcciones opuestas se anulan. Mantener salto repite el salto al aterrizar, como en la base.
 
@@ -10,5 +12,7 @@
 - R-01. No cambié las utilidades de reloj, conteo y porcentaje porque el movimiento no las utiliza.
 
 ## Lo que me dio la IA y no verifiqué
+
+- R-13. Pendiente de validación manual y web.
 
 - R-01. Prueba manual aprobada. Pendiente de ejecución web. En escritorio se probaron las colisiones a 30 y 60 Hz y el dibujo con tres anchos de ventana.

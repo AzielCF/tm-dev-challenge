@@ -22,10 +22,10 @@ local function pollito(j)
   g.pop()
 end
 
-local function paisaje()
-  g.setColor(0.44, 0.82, 0.96)
+local function paisaje(tema)
+  g.setColor(tema.cielo)
   g.rectangle("fill", 0, 0, 960, 540)
-  g.setColor(1, 0.91, 0.51)
+  g.setColor(tema.astro)
   g.circle("fill", 764, 106, 48)
   for i = 0, 3 do
     local x, y = 52 + i * 264, 100 + i % 2 * 62
@@ -50,7 +50,8 @@ function pintar.mundo(m)
   g.setScissor(x, y, m.ancho * escala, m.alto * escala)
   g.translate(x, y)
   g.scale(escala)
-  paisaje()
+  local tema = mundos[m.mundo]
+  paisaje(tema)
   for _, p in ipairs(m.plataformas) do
     g.setColor(0.24, 0.16, 0.25)
     g.rectangle("fill", p.x, p.y, p.w, p.h)
@@ -66,9 +67,9 @@ function pintar.mundo(m)
 
   pollito(m.jugador)
 
-  love.graphics.setColor(0.12, 0.16, 0.28)
+  love.graphics.setColor(tema.texto)
   love.graphics.print(
-    "PIOS BATTLE   ·   flechas o A/D · espacio salta · R reinicia · C copia · E entrega ya · " ..
+    "PIOS BATTLE · Nivel " .. m.nivel .. " · N cambia nivel · A/D · espacio salta · R reinicia · C copia · E entrega ya · " ..
     "F5 recarga tu código · TAB esconde el panel", 14, 12)
   love.graphics.setColor(1, 1, 1)
 end

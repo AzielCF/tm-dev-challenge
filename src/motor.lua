@@ -18,18 +18,24 @@ local VELOCIDAD = 260      -- px/s en horizontal
 local IMPULSO = 620        -- px/s al saltar
 
 --- Un mundo nuevo, con su suelo y sus plataformas.
-function motor.nuevo(ancho, alto)
+function motor.nuevo(ancho, alto, indice)
   local m = setmetatable({}, motor)
-  local nivel = mundos.dia
-  m.ancho, m.alto = ancho or nivel.ancho, alto or nivel.alto
+  m.nivel = indice or 1
+  local nivel = mundos.niveles[m.nivel]
+  m.mundo = nivel.mundo
+  m.ancho, m.alto = ancho or mundos.ancho, alto or mundos.alto
   m.jugador = { x = 80, y = 100, vx = 0, vy = 0, w = 28, h = 36, enSuelo = false }
   m.plataformas = {}
   for i, p in ipairs(nivel.plataformas) do
-    m.plataformas[i] = { x = p.x, y = p.y + m.alto - nivel.alto,
+    m.plataformas[i] = { x = p.x, y = p.y + m.alto - mundos.alto,
       w = i == 1 and m.ancho or p.w, h = p.h }
   end
   m.inicio = { x = m.jugador.x, y = m.jugador.y }
   return m
+end
+
+function motor:siguienteNivel()
+  return motor.nuevo(self.ancho, self.alto, self.nivel % #mundos.niveles + 1)
 end
 
 local function solapan(a, b)
