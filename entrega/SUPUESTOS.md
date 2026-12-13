@@ -2,6 +2,8 @@
 
 ## Lo que asumí
 
+- R-17. Se conserva el impulso y se aumenta la gravedad solo al caer para mantener el alcance vertical sin cambiar mapas.
+
 - R-13. Un archivo Lua exclusivamente declarativo contiene las tres distribuciones. N permite recorrerlas en ciclo desde el inicio de cada mapa para probarlas. Se reutilizan dos ambientes, día y noche.
 
 - R-01. El mundo mide 960 × 540 y se centra con escala uniforme al cambiar la ventana. El panel se mantiene independiente.

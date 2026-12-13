@@ -56,7 +56,8 @@ function motor:actualizar(dt, entrada)
     j.enSuelo = false
   end
 
-  j.vy = j.vy + GRAVEDAD * dt
+  local gravedad = j.vy < 0 and GRAVEDAD or 2650
+  j.vy = j.vy + gravedad * dt
 
   -- Se mueve un eje cada vez: así una colisión en X no se come la de Y, que es
   -- de donde salen los bugs de atravesar esquinas.

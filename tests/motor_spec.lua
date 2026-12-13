@@ -14,6 +14,23 @@ return function (t)
     esperar(m.jugador.y > y0, "debería haber bajado")
   end)
 
+  t("el salto responde de inmediato y cae más rápido de lo que sube", function (esperar)
+    for _, hz in ipairs({30, 60}) do
+      local m = motor.nuevo()
+      for _ = 1, hz do m:actualizar(1/hz) end
+      local j, subida, bajada = m.jugador, 0, 0
+      local y = j.y
+      m:actualizar(1/hz, {saltar=true})
+      esperar(j.y < y)
+      for _ = 1, hz do
+        if j.enSuelo then break end
+        if j.vy < 0 then subida = subida + 1 else bajada = bajada + 1 end
+        m:actualizar(1/hz)
+      end
+      esperar(j.enSuelo and bajada < subida)
+    end
+  end)
+
   t("el suelo lo para", function (esperar)
     local m = motor.nuevo()
     for _ = 1, 200 do m:actualizar(1 / 60, {}) end
